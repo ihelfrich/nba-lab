@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>NBA negotiation lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@900&family=Barlow:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#0d2540,#173a63);color:#fff;font:18px/1.5 Barlow,system-ui,sans-serif}
+main{max-width:34rem;padding:2rem;text-align:center}
+h1{font:900 clamp(2.6rem,9vw,4.6rem)/.95 "Big Shoulders Display",Impact,sans-serif;margin:0 0 .4em}
+p{color:#dfe8f2}a{color:#ffbe2e}
+.ball{width:34px;height:34px;border-radius:50%;background:#ec6a2c;border:3px solid #1b130b;margin:0 auto 1.2rem;animation:b .9s ease-in infinite alternate}
+@keyframes b{from{transform:translateY(0)}to{transform:translateY(-18px)}}
+@media (prefers-reduced-motion:reduce){.ball{animation:none}}
+</style></head><body><main>
+<div class="ball" aria-hidden="true"></div>
+<h1>NBA negotiation lab</h1>
+<p id="msg">Connecting you to the lab…</p>
+</main>
+<script>
+// The join code travels only after '#', which browsers never send to this server.
+const hash = location.hash.slice(1);
+const msg = document.getElementById('msg');
+fetch('tunnel.json?t=' + Date.now(), {cache: 'no-store'})
+  .then(r => r.json())
+  .then(async ({url}) => {
+    try {
+      const ok = await fetch(url + '/health', {cache: 'no-store'});
+      if (!ok.ok) throw new Error('down');
+    } catch (e) {
+      msg.innerHTML = 'The lab is offline right now. The computer that hosts it may be asleep or restarting. Try again in a few minutes.';
+      return;
+    }
+    const [code, ...rest] = hash.split('&');
+    const q = [code ? 'code=' + encodeURIComponent(code) : '', ...rest].filter(Boolean).join('&');
+    location.replace(url + '/' + (q ? '?' + q : ''));
+  })
+  .catch(() => { msg.textContent = 'Could not find the lab’s address. Refresh to try again.'; });
+</script>
+</body></html>
